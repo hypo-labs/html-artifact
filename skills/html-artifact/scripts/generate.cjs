@@ -10,6 +10,10 @@ const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '
 const htmlFields = ['SECTIONS_HTML', 'SOURCES_HTML'];
 // IDs the template already uses. Article markup must not repeat them.
 const reservedIds = ['content', 'settings', 'glossary-data', 'glossary-popup', 'search-labels'];
+// colorMode values, and what each writes to the page: the meta color-scheme and data-color-modes.
+const colorModes = { both: 'light dark', light: 'light', dark: 'dark' };
+// The template wraps the color mode picker in these comments. A page in one mode drops it.
+const colorModePicker = /<!--color-mode-picker\b[^>]*-->\n?([\s\S]*?)<!--\/color-mode-picker-->\n?/;
 
 function isObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -23,6 +27,7 @@ function escapeHtml(value) {
 // Older files may still use the uppercase names or the original Portuguese ones.
 const fieldNames = {
   LANGUAGE: ['language', 'IDIOMA'],
+  COLOR_MODE: ['colorMode'],
   TITLE: ['title', 'TITULO'],
   TYPE_AND_DATE: ['typeAndDate', 'TIPO_E_DATA'],
   INTRO: ['intro', 'ABERTURA'],
@@ -44,6 +49,10 @@ function normalizeFields(input) {
   if (fields.LANGUAGE === undefined) fields.LANGUAGE = 'pt-BR';
   if (typeof fields.LANGUAGE !== 'string' || !Object.hasOwn(dictionaries, fields.LANGUAGE)) {
     throw new Error('language must be pt-BR or en-US.');
+  }
+  if (fields.COLOR_MODE === undefined) fields.COLOR_MODE = 'both';
+  if (typeof fields.COLOR_MODE !== 'string' || !Object.hasOwn(colorModes, fields.COLOR_MODE)) {
+    throw new Error('colorMode must be both, light, or dark.');
   }
   for (const key of htmlFields) {
     const value = fields[key];
@@ -73,13 +82,15 @@ function normalizeFields(input) {
 function generateHtml(input) {
   const fields = normalizeFields(input);
   const labels = dictionaries[fields.LANGUAGE];
-  const template = readFileSync(templatePath, 'utf8');
+  const template = readFileSync(templatePath, 'utf8')
+    .replace(colorModePicker, (_, picker) => fields.COLOR_MODE === 'both' ? picker : '');
   return template.replace(/\{\{(ui\.)?(\w+)\}\}/g, (_, ui, key) => {
     if (ui) {
       if (!Object.hasOwn(labels, key)) throw new Error('Missing label: ' + key);
       return escapeHtml(labels[key]);
     }
     if (key === 'LANGUAGE') return fields.LANGUAGE;
+    if (key === 'COLOR_MODES') return colorModes[fields.COLOR_MODE];
     if (key === 'GLOSSARY_JSON') return JSON.stringify(fields.GLOSSARY_JSON).replace(/</g, '\\u003c');
     if (htmlFields.includes(key)) return fields[key];
     if (key === 'INTRO' && fields.INTRO_HTML !== undefined) return fields.INTRO_HTML;

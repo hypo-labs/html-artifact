@@ -19,6 +19,12 @@
       radio.dispatchEvent(new Event('change', { bubbles: true }));
     }
   }
+  // The color modes the page ships: both when it has the picker, otherwise the one it was made in.
+  function colorModes() {
+    if (input('appearance', 'light')) return ['light', 'dark'];
+    const made = document.documentElement.dataset.colorModes;
+    return made === 'light' || made === 'dark' ? [made] : [];
+  }
   function current() {
     return Object.fromEntries(settingNames.map(name => [name, document.querySelector(`#settings input[name="${name}"]:checked`)?.value]).filter(([, v]) => v));
   }
@@ -104,8 +110,13 @@
       else report(true, 'Contents list', 'hidden: fewer than two headings');
     },
     contrast(report) {
-      for (const appearance of ['light', 'dark']) {
+      const modes = colorModes();
+      report(modes.length > 0, 'Color modes', modes.length ? modes.join(' and ') : 'the page has no picker and names no mode in data-color-modes');
+      for (const appearance of modes) {
         apply({ appearance });
+        // A page made in one mode holds it even when the system prefers the other.
+        const paper = luminance(htmlBackground(document.body)) > .2 ? 'light' : 'dark';
+        if (modes.length === 1) report(paper === appearance, `Page stays in ${appearance}`, paper === appearance ? '' : `it renders in ${paper}`);
         const failures = contrastAudit();
         report(!failures.length, `Text contrast on surfaces in ${appearance}`, failures.length
           ? `${failures.length} below the minimum; lowest: ${failures.slice(0, 4).map(f => `${f.value.toFixed(2)} "${f.label}"`).join(', ')}`
@@ -216,6 +227,7 @@
     };
   }
   htmlArtifactCheck.apply = apply;
+  htmlArtifactCheck.colorModes = colorModes;
   htmlArtifactCheck.checks = Object.keys(checks);
   globalThis.htmlArtifactCheck = htmlArtifactCheck;
 })();

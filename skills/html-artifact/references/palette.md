@@ -1,6 +1,6 @@
 # Color palette
 
-The page has one theme, paper and ink, in light and dark modes. Every token is a gray: tones differ in lightness, never in hue. Take every color from a token, so the page follows both modes.
+The page has one theme, paper and ink, in light and dark modes. A page ships both modes or, with `colorMode`, one of them. Every token is a gray: tones differ in lightness, never in hue. Take every color from a token: each token holds a light and a dark value and resolves to the mode in use.
 
 | Token or tone | Use |
 | --- | --- |
@@ -32,4 +32,4 @@ Every `-text`, `--color-text-primary`, and `--color-text-secondary` reaches 4.5:
 - A category keeps one tone everywhere it appears. For example, `<rect data-tone="series-2" …/>` in a chart pairs with `<span class="tag" data-tone="series-2">Group B</span>` in a table.
 - Label every series in text: five grays are hard to tell apart without a name beside each. Beyond five series, use patterns or line styles.
 - Separate with a hairline and whitespace before a box, and a box before a filled panel. Surfaces are square (`--radius-surface` is 0); only popups take `--radius-popup`. Fills are flat.
-- `scripts/check.cjs` measures every text against the surface behind it, SVG labels included. Fix each one it reports.
+- `scripts/check.cjs` measures every text against the surface behind it, SVG labels included, in each color mode the page ships. Fix each one it reports.

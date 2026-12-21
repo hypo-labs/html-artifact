@@ -41,4 +41,4 @@ list.querySelectorAll('input').forEach(input => {
 });
 ```
 
-Done when each row toggles by click, by tap on its text, and by Space on the keyboard; focus shows a ring around the track; and the track reads clearly in light and dark, and at 375 px with long questions.
+Done when each row toggles by click, by tap on its text, and by Space on the keyboard; focus shows a ring around the track; and the track reads clearly in each color mode the page ships, and at 375 px with long questions.

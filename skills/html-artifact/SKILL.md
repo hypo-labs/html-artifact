@@ -22,12 +22,19 @@ Copy the structure of the closest example:
 | `introHtml` | Optional. Replaces `intro` when the opening needs markup, such as one `<strong>` sentence. |
 | `sectionsHtml`, `sourcesHtml` | HTML as one string, or a list of lines joined with line breaks. Escape source text inside it. |
 | `glossary` | See [Glossary](#glossary). |
+| `colorMode` | Optional. See [Color mode](#color-mode). |
+
+### Color mode
+
+A page ships both color modes by default: it follows the reader’s system, and the reading settings carry a picker. Set `colorMode` to `light` or `dark` to make the page in that mode alone. It then holds that mode on every system and host, and has no picker.
+
+Make a one-mode page when the user asks for one, or when the page carries figures drawn for a single background, such as screenshots or brand artwork.
 
 ## 3. Write the sections
 
 Every number, date, name, and claim traces to the supplied sources. Order the material by the reading flow in the language’s writing guide.
 
-The page is paper and ink: grays, square surfaces, 1px rules, serif text under sans headings. Style custom parts with the template’s classes and the [palette](references/palette.md) tokens alone, so they match.
+The page is paper and ink: grays, square surfaces, 1px rules, serif text under sans headings. Style custom parts with the template’s classes and the [palette](references/palette.md) tokens alone, so they match in every color mode.
 
 Wrap each main topic in `<section>` and open it with an `<h2>`. Keep existing IDs. Use `strong` for emphasis, `.key` for a section’s one main point, `figcaption` for captions, and `class="detail"` for supporting text. The page stands alone: keep web links, and turn repository-relative links and local file paths into plain text or `code`.
 
@@ -53,6 +60,6 @@ Run it until it prints no `warning:` lines. Save the page with a short descripti
 node <skill-directory>/scripts/check.cjs page.html --screenshots <dir>
 ```
 
-Run it until every line is `PASS`. If it reports Playwright missing, ask the user before installing what it names, or use the browser route below. In the screenshots, every figure is legible and labels stay apart, in light and in dark. Then compare the page against the sources, item by item, until every number, date, name, and link matches.
+Run it until every line is `PASS`. If it reports Playwright missing, ask the user before installing what it names, or use the browser route below. It saves one screenshot per color mode the page ships, plus a narrow one. In each, every figure is legible and labels stay apart. Then compare the page against the sources, item by item, until every number, date, name, and link matches.
 
 Without Node or Playwright, follow the [browser check](references/browser-check.md).

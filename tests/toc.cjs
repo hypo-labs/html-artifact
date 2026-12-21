@@ -219,14 +219,16 @@ async function checkLegacyPage(browser) {
     await page.goto('https://artifact.test/article#secao-2');
     await page.waitForFunction(() => Math.abs(document.querySelector('#section-2').getBoundingClientRect().top)
       < innerHeight / 2);
-    assert.deepEqual(await page.evaluate(() => {
-      const { readingSize, style } = document.documentElement.dataset;
-      return [readingSize, style];
-    }), ['large', undefined]);
+    assert.deepEqual(await page.evaluate(() => [
+      document.querySelector('#settings input[name=size]:checked').value,
+      getComputedStyle(document.documentElement).fontSize,
+      document.documentElement.dataset.style
+    ]), ['large', '19.2px', undefined]);
     await page.locator('#settings summary').click();
     await page.locator('input[name=size][value=small] + .tile').click();
     await page.reload();
-    assert.equal(await page.locator('html').getAttribute('data-reading-size'), 'small');
+    assert.ok(await page.locator('#settings input[name=size][value=small]').isChecked());
+    assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize), '14.4px');
   } finally { await page.close(); }
 }
 
