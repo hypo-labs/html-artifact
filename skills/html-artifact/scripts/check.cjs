@@ -1,7 +1,7 @@
 // Runs the page checks in a headless Chromium-based browser through Playwright.
 // The checks themselves live in check-page.js, which any browser can run; this runner
 // adds what needs control from outside the page: blocked network, script errors,
-// a 375 px viewport, and screenshots.
+// a 375 px viewport, a system that prefers the other color mode, and screenshots.
 // Usage: node check.cjs page.html [--screenshots dir]
 // It uses a browser already on the system when it finds one. To pick one, set
 // CHECK_BROWSER to a channel (chrome, msedge) or to the path of a Chromium-based executable.
@@ -107,6 +107,9 @@ async function main() {
     await page.waitForLoadState('load');
     await page.evaluate(() => { globalThis.htmlArtifactCheckManual = true; });
     await page.addScriptTag({ content: readFileSync(join(__dirname, 'check-page.js'), 'utf8') });
+    // A page made in one color mode is checked on a system that prefers the other.
+    const modes = await page.evaluate(() => htmlArtifactCheck.colorModes());
+    if (modes.length === 1) await page.emulateMedia({ colorScheme: modes[0] === 'light' ? 'dark' : 'light' });
 
     // Full-page captures would paint fixed layers (edge blur, settings button) mid-page.
     const snap = async name => {
@@ -118,7 +121,7 @@ async function main() {
     const inPage = await page.evaluate(() => htmlArtifactCheck({ only: htmlArtifactCheck.checks.filter(c => c !== 'offline' && c !== 'narrow') }));
     lines.push(...inPage.lines);
     if (shots) {
-      for (const appearance of ['light', 'dark']) {
+      for (const appearance of modes) {
         await page.evaluate(settings => htmlArtifactCheck.apply(settings), { appearance });
         await snap(`${appearance}.png`);
       }

@@ -28,11 +28,11 @@ test('informa o campo inválido e aceita o glossário vazio', () => {
 test('usa português por padrão e inclui apenas os rótulos do idioma escolhido', () => {
   const pt = generateHtml(fields);
   assert.equal(pt, generateHtml({ ...fields, language: 'pt-BR' }));
-  assert.match(pt, /<html lang="pt-BR">/);
+  assert.match(pt, /<html lang="pt-BR" /);
   assert.match(pt, /aria-label="Ajustes de leitura"/);
   assert.doesNotMatch(pt, /Reading settings/);
   const en = generateHtml({ ...fields, language: 'en-US', intro: '{{ui.skip}}' });
-  assert.match(en, /<html lang="en-US">/);
+  assert.match(en, /<html lang="en-US" /);
   assert.match(en, /aria-label="Reading settings"/);
   assert.match(en, /<h2>Sources<\/h2>/);
   assert.match(en, /<p class="lede">{{ui.skip}}<\/p>/);
@@ -105,4 +105,22 @@ test('warns when a caption points to a part of a figure by color', () => {
   assert.match(caption('O pedaço vermelho sai das reservas.').join('\n'), /names the color "vermelho"/);
   assert.match(caption('The <b>green</b> bars grow.').join('\n'), /names the color "green"/);
   assert.deepEqual(caption('O pedaço de cima sai das reservas. Greenfield projects.'), []);
+});
+
+test('colorMode ships both color modes with the picker, or one mode without it', () => {
+  const both = generateHtml(fields);
+  assert.equal(both, generateHtml({ ...fields, colorMode: 'both' }));
+  assert.match(both, /<html lang="pt-BR" data-color-modes="light dark">/);
+  assert.match(both, /<meta name="color-scheme" content="light dark">/);
+  assert.match(both, /<input type="radio" name="appearance" value="dark">/);
+  for (const mode of ['light', 'dark']) {
+    const one = generateHtml({ ...fields, colorMode: mode });
+    assert.match(one, new RegExp(`<html lang="pt-BR" data-color-modes="${mode}">`));
+    assert.match(one, new RegExp(`<meta name="color-scheme" content="${mode}">`));
+    assert.doesNotMatch(one, /<input type="radio" name="appearance"/);
+    assert.match(one, /<input type="radio" name="bodyFont"/);
+  }
+  assert.doesNotMatch(both, /color-mode-picker|\{\{COLOR_MODES\}\}/);
+  assert.throws(() => generateHtml({ ...fields, colorMode: 'sepia' }), /colorMode/);
+  assert.throws(() => generateHtml({ ...fields, colorMode: ['light'] }), /colorMode/);
 });
