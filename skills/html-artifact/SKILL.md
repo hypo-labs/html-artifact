@@ -11,24 +11,10 @@ Use the language the user names. If they name none, use the language they wrote 
 
 ## 2. Start from an example
 
-Copy the structure of the closest example:
+Copy the structure of the closest example, and fill its fields as the [content file](#content-file) section describes:
 
 - [guide.pt-BR.json](examples/guide.pt-BR.json): an RFC map with a callout, flow diagram, table with tags, bar chart, formula, code block, toggle checklist, cards, and glossary.
 - [catalog.en-US.json](examples/catalog.en-US.json): a catalog of 23 entries with the built-in search and a category filter.
-
-| Field | Content |
-| --- | --- |
-| `title`, `typeAndDate`, `intro` | Plain text. The generator escapes it. |
-| `introHtml` | Optional. Replaces `intro` when the opening needs markup, such as one `<strong>` sentence. |
-| `sectionsHtml`, `sourcesHtml` | HTML as one string, or a list of lines joined with line breaks. Escape source text inside it. |
-| `glossary` | See [Glossary](#glossary). |
-| `colorMode` | Optional. See [Color mode](#color-mode). |
-
-### Color mode
-
-A page ships both color modes by default: it follows the reader’s system, and the reading settings carry a picker. Set `colorMode` to `light` or `dark` to make the page in that mode alone. It then holds that mode on every system and host, and has no picker.
-
-Make a one-mode page when the user asks for one, or when the page carries figures drawn for a single background, such as screenshots or brand artwork.
 
 ## 3. Write the sections
 
@@ -36,15 +22,19 @@ Every number, date, name, and claim traces to the supplied sources. Order the ma
 
 The page is paper and ink: grays, square surfaces, 1px rules, serif text under sans headings. Style custom parts with the template’s classes and the [palette](references/palette.md) tokens alone, so they match in every color mode.
 
-Wrap each main topic in `<section>` and open it with an `<h2>`. Keep existing IDs. Use `strong` for emphasis, `.key` for a section’s one main point, `figcaption` for captions, and `class="detail"` for supporting text. The page stands alone: keep web links, and turn repository-relative links and local file paths into plain text or `code`.
+Wrap each main topic in `<section>` and open it with an `<h2>`. Use `strong` for emphasis, `figcaption` for captions, `class="detail"` for supporting text, and `.key` for a section’s one main point, at most one per section. The page stands alone: keep web links, and turn repository-relative links and local file paths into plain text or `code`. When updating a page, keep its section IDs, so old links still work.
 
-Read only the guides the page needs: [diagrams](references/diagrams.md), [charts](references/charts.md), [tables and cards](references/tables-and-cards.md), [formulas](references/formulas.md), [code](references/code.md), [toggles](references/toggles.md), and the [palette](references/palette.md). For reference pages of about 20 entries or more, add the built-in [search](references/search.md).
+Read each guide the page calls for:
 
-### Glossary
+- [diagrams](references/diagrams.md): a flow, a comparison, or layers drawn as a figure.
+- [charts](references/charts.md): numbers compared as bars or lines.
+- [tables and cards](references/tables-and-cards.md): tabular data, or parallel items such as documents or teams.
+- [formulas](references/formulas.md): math, inline or displayed.
+- [code](references/code.md): a code block.
+- [toggles](references/toggles.md): a yes-or-no checklist the reader fills in.
+- [search](references/search.md): a reference page of about 20 entries or more.
 
-Give every abbreviation and technical term a reader may not know an entry: `{ "term": { "x": "full name", "d": "definition in context", "s": "source" } }`. The key is the term exactly as the article spells it. Abbreviations in capitals are marked at every use; other terms once per section. Use `{}` when no term needs one.
-
-When the sources use a term without defining it, the entry may define it from general knowledge, and `s` then says so. On a page that is itself a glossary, the cards are the entries, and `glossary` holds only other terms.
+Done when every part of the sources has a section or was left out on purpose, and the page meets the “Done when” line of the writing guide.
 
 ## 4. Generate
 
@@ -52,7 +42,7 @@ When the sources use a term without defining it, the entry may define it from ge
 node <skill-directory>/scripts/generate.cjs content.json page.html
 ```
 
-Run it until it prints no `warning:` lines. Save the page with a short descriptive name, such as `rfc-session-cache.html`, in the user’s working folder, with its content file beside it. Publish it if the session can publish HTML artifacts; otherwise give the user its path. Without Node, follow [text-only chats](references/text-only.md).
+Run it until it prints no `warning:` lines. Save the page with a short descriptive name, such as `rfc-session-cache.html`, in the user’s working folder, with its content file beside it. Without Node, follow [text-only chats](references/text-only.md).
 
 ## 5. Check
 
@@ -60,6 +50,33 @@ Run it until it prints no `warning:` lines. Save the page with a short descripti
 node <skill-directory>/scripts/check.cjs page.html --screenshots <dir>
 ```
 
-Run it until every line is `PASS`. If it reports Playwright missing, ask the user before installing what it names, or use the browser route below. It saves one screenshot per color mode the page ships, plus a narrow one. In each, every figure is legible and labels stay apart. Then compare the page against the sources, item by item, until every number, date, name, and link matches.
+Run it until every line is `PASS`. It saves one screenshot per color mode the page ships, plus a narrow one. In each, every figure is legible and labels stay apart. Then compare the page against the sources, item by item, until every number, date, name, and link matches.
 
-Without Node or Playwright, follow the [browser check](references/browser-check.md).
+If it reports Playwright missing, ask the user before installing what it names. When they decline, or without Node, follow the [browser check](references/browser-check.md).
+
+## 6. Deliver
+
+Publish the checked page if the session can publish HTML artifacts; otherwise give the user its path. Name any check that did not run.
+
+## Content file
+
+| Field | Content |
+| --- | --- |
+| `language` | `pt-BR` or `en-US`. |
+| `title`, `typeAndDate`, `intro` | Plain text. The generator escapes it. |
+| `introHtml` | Optional. Replaces `intro` when the opening needs markup, such as one `<strong>` sentence. |
+| `sectionsHtml`, `sourcesHtml` | HTML as one string, or a list of lines joined with line breaks. Escape source text inside it. |
+| `glossary` | See [Glossary](#glossary). |
+| `colorMode` | Optional. See [Color mode](#color-mode). |
+
+### Glossary
+
+Give every abbreviation and technical term a reader may not know an entry: `{ "term": { "x": "full name", "d": "definition in context", "s": "source" } }`. The key is the term exactly as the article spells it. Abbreviations in capitals are marked at every use; other terms once per section. Use `{}` when no term needs one.
+
+When the sources use a term without defining it, the entry may define it from general knowledge, and `s` then says so. On a page that is itself a glossary, the cards are the entries, and `glossary` holds only other terms.
+
+### Color mode
+
+A page ships both color modes by default: it follows the reader’s system, and the reading settings carry a picker. Set `colorMode` to `light` or `dark` to make the page in that mode alone. It then holds that mode on every system and host, and has no picker.
+
+Make a one-mode page when the user asks for one, or when the page carries figures drawn for a single background, such as screenshots or brand artwork.
